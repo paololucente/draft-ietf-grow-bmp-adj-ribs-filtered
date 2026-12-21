@@ -91,7 +91,7 @@
     <middle>
         <section title="Introduction" anchor="Introduction">
             <t>
-		While <xref target="RFC9069">Section 6.1 of</xref> does define a
+		While <xref target="RFC9069">Section 6.1.3 of</xref> does define a
 		way to mark a Loc-Rib as filtered, there is no equivalent mechanism
 		for Adj-Rib-In <xref target="RFC7854">RFC7854</xref> and Adj-Rib-Out
 		<xref target="RFC8671">RFC8671</xref>. This can be addressed
