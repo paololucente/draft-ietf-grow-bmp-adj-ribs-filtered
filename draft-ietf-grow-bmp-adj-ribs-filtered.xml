@@ -17,9 +17,9 @@
 <?rfc compact="yes" ?>
 <?rfc subcompact="no" ?>
 
-<rfc category="std" docName="draft-ietf-grow-bmp-adj-ribs-filtered-01"
+<rfc category="std" docName="draft-ietf-grow-bmp-adj-ribs-filtered-02"
      ipr="trust200902" submissionType="IETF" consensus="true"
-     updates="7854">
+     updates="7854, 8671, 9069">
 
     <front>
         <title abbrev="BMP FILTERED RIBS">
@@ -82,8 +82,8 @@
 		only a certain afi/safi of interest. This document defines an
 		indicator to inform a collector station that a Adj-Rib-In or
 		Adj-Rib-Out
-		data feed is being filtered at the BMP exporter.  
-                This document updates RFC 7854.
+		data feed is being filtered at the BMP exporter. This document updates
+		RFC 7854, RFC 8671, and RFC 9069.
             </t>
         </abstract>
     </front>
@@ -159,14 +159,46 @@
                 not modify the semantics of any existing BMP Statistics Type.
 	    </t>
 	    <t>
-                If a change to BMP export filtering changes the set of routes
-                reported for a RIB view, the sender MUST send a Peer Down
-                Notification followed by a Peer Up Notification before
-                reporting the changed RIB view.
+		When filtering is enabled or disabled for a RIB view, the sender MUST
+		send a Peer Down Notification followed by a Peer Up Notification before
+		reporting the changed RIB view.
+	    </t>
+	    <t>
+		If only the criteria of an already applied filter change, and the
+		resulting change can be completely represented using Route Monitoring
+		messages, the sender MAY either send the Peer Down / Peer Up sequence
+		or report the resulting withdrawals and advertisements using Route
+		Monitoring messages. Otherwise, the Peer Down / Peer Up sequence is
+		required.
+	    </t>
+	    <t>
+		For Adj-RIB-Out, this relaxes the requirement in Section 7.2 of RFC
+		8671 for changes to filtering. Other session changes remain unaffected.
+		This document updates Section 6.1.3 of RFC 9069. In case of any change
+		that results in the alteration of behavior of an existing BMP session,
+		i.e., tables being added or deleted, or changes to table names, the
+		session MUST be bounced with a Peer Down / Peer Up sequence. A change that
+		only affects which routes of a monitored table are reported (i.e., route
+		filtering) MAY be applied either by bouncing the session or incrementally,
+		with Route Monitoring messages (advertisements and withdrawals) and
+		without bouncing the session.
+	    </t>
+	    <t>
+		In this update, the incremental Route Monitoring option applies only
+		when the criteria of an already applied filter change and the resulting
+		change can be completely represented using Route Monitoring messages.
+		Enabling or disabling filtering continues to require a Peer Down / Peer
+		Up sequence.
 	    </t>
         </section>
 
         <section title="Operational Considerations">
+            <t>
+                Note that when Route Monitoring messages are used to update
+                the view following a filtering change (see Section 4), the
+                BMP receiver cannot distinguish changes resulting from the
+                filter from changes in the underlying RIB.
+            </t>
             <t>
                 The F flag indicates that the view reported to the BMP receiver
                 is filtered. It does not describe the filtering criteria or

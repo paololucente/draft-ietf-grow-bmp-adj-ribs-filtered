@@ -4,14 +4,14 @@
 
 Global Routing Operations                                     P. Lucente
 Internet-Draft                                                C. Cardona
-Updates: 7854 (if approved)                                          NTT
+Updates: 7854, 8671, 9069 (if approved)                              NTT
 Intended status: Standards Track                           M. Srivastava
 Expires: 24 June 2027                                                HPE
                                                         21 December 2026
 
 
          Filtering Adj-Rib-In and Adj-Rib-Out to BMP receivers
-                draft-ietf-grow-bmp-adj-ribs-filtered-01
+                draft-ietf-grow-bmp-adj-ribs-filtered-02
 
 Abstract
 
@@ -21,7 +21,7 @@ Abstract
    certain afi/safi of interest.  This document defines an indicator to
    inform a collector station that a Adj-Rib-In or Adj-Rib-Out data feed
    is being filtered at the BMP exporter.  This document updates RFC
-   7854.
+   7854, RFC 8671, and RFC 9069.
 
 Status of This Memo
 
@@ -68,18 +68,18 @@ Table of Contents
    2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   2
    3.  Motivation and Use Cases  . . . . . . . . . . . . . . . . . .   2
    4.  Filtered RIB Flag . . . . . . . . . . . . . . . . . . . . . .   3
-   5.  Operational Considerations  . . . . . . . . . . . . . . . . .   3
+   5.  Operational Considerations  . . . . . . . . . . . . . . . . .   4
    6.  Security Considerations . . . . . . . . . . . . . . . . . . .   4
-   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   4
-   8.  References  . . . . . . . . . . . . . . . . . . . . . . . . .   4
-     8.1.  Normative References  . . . . . . . . . . . . . . . . . .   4
+   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   5
+   8.  References  . . . . . . . . . . . . . . . . . . . . . . . . .   5
+     8.1.  Normative References  . . . . . . . . . . . . . . . . . .   5
      8.2.  Informative References  . . . . . . . . . . . . . . . . .   5
-   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .   5
-   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .   5
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .   6
+   Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .   6
 
 1.  Introduction
 
-   While Section 6.1.3 of [RFC9069] does define a way to mark a Loc-Rib
+   While Section 6.1.2 of [RFC9069] does define a way to mark a Loc-Rib
    as filtered, there is no equivalent mechanism for Adj-Rib-In RFC7854
    [RFC7854] and Adj-Rib-Out RFC8671 [RFC8671].  This can be addressed
    through the introduction of a Peer F Flag in the "BMP Peer Flags for
@@ -141,12 +141,47 @@ Internet-Draft              BMP FILTERED RIBS              December 2026
    SHOULD be ignored by the BMP receiver.  This document does not modify
    the semantics of any existing BMP Statistics Type.
 
-   If a change to BMP export filtering changes the set of routes
-   reported for a RIB view, the sender MUST send a Peer Down
-   Notification followed by a Peer Up Notification before reporting the
-   changed RIB view.
+   When filtering is enabled or disabled for a RIB view, the sender MUST
+   send a Peer Down Notification followed by a Peer Up Notification
+   before reporting the changed RIB view.
+
+   If only the criteria of an already applied filter change, and the
+   resulting change can be completely represented using Route Monitoring
+   messages, the sender MAY either send the Peer Down / Peer Up sequence
+   or report the resulting withdrawals and advertisements using Route
+   Monitoring messages.  Otherwise, the Peer Down / Peer Up sequence is
+   required.
+
+   For Adj-RIB-Out, this relaxes the requirement in Section 7.2 of RFC
+   8671 for changes to filtering.  Other session changes remain
+   unaffected.  This document updates Section 6.1.3 of RFC 9069.  In
+   case of any change that results in the alteration of behavior of an
+   existing BMP session, i.e., tables being added or deleted, or changes
+   to table names, the session MUST be bounced with a Peer Down / Peer
+   Up sequence.  A change that only affects which routes of a monitored
+   table are reported (i.e., route filtering) MAY be applied either by
+   bouncing the session or incrementally, with Route Monitoring messages
+   (advertisements and withdrawals) and without bouncing the session.
+
+
+
+Lucente, et al.           Expires 24 June 2027                  [Page 3]
+
+Internet-Draft              BMP FILTERED RIBS              December 2026
+
+
+   In this update, the incremental Route Monitoring option applies only
+   when the criteria of an already applied filter change and the
+   resulting change can be completely represented using Route Monitoring
+   messages.  Enabling or disabling filtering continues to require a
+   Peer Down / Peer Up sequence.
 
 5.  Operational Considerations
+
+   Note that when Route Monitoring messages are used to update the view
+   following a filtering change (see Section 4), the BMP receiver cannot
+   distinguish changes resulting from the filter from changes in the
+   underlying RIB.
 
    The F flag indicates that the view reported to the BMP receiver is
    filtered.  It does not describe the filtering criteria or identify
@@ -162,14 +197,6 @@ Internet-Draft              BMP FILTERED RIBS              December 2026
    The VRF/Table Name TLV can be either set in the Peer Up message, so
    to implicitly apply to all NLRIs received by the peer, or set via a
    Group TLV in Route Monitoring messages, to explicitly apply to all
-
-
-
-Lucente, et al.           Expires 24 June 2027                  [Page 3]
-
-Internet-Draft              BMP FILTERED RIBS              December 2026
-
-
    NLRIs in the group.  Going down the Peer Up model is certainly
    optimal on the wire and simplifies packing at the sender side; going
    down the Route Monitoring model, instead, allows the receiver side to
@@ -189,6 +216,15 @@ Internet-Draft              BMP FILTERED RIBS              December 2026
    potentially resulting in incorrect operational or security analysis.
    The F flag represents information supplied by the BMP sender and does
    not independently verify the completeness of the reported RIB view.
+
+
+
+
+
+Lucente, et al.           Expires 24 June 2027                  [Page 4]
+
+Internet-Draft              BMP FILTERED RIBS              December 2026
+
 
 7.  IANA Considerations
 
@@ -219,13 +255,6 @@ Internet-Draft              BMP FILTERED RIBS              December 2026
               Protocol (BMP)", RFC 8671, DOI 10.17487/RFC8671, November
               2019, <https://www.rfc-editor.org/info/rfc8671>.
 
-
-
-Lucente, et al.           Expires 24 June 2027                  [Page 4]
-
-Internet-Draft              BMP FILTERED RIBS              December 2026
-
-
    [RFC9069]  Evens, T., Bayraktar, S., Bhardwaj, M., and P. Lucente,
               "Support for Local RIB in the BGP Monitoring Protocol
               (BMP)", RFC 9069, DOI 10.17487/RFC9069, February 2022,
@@ -244,6 +273,14 @@ Internet-Draft              BMP FILTERED RIBS              December 2026
               Progress, Internet-Draft, draft-ietf-grow-bmp-yang-10, 2
               November 2026, <https://datatracker.ietf.org/doc/html/
               draft-ietf-grow-bmp-yang-10>.
+
+
+
+
+Lucente, et al.           Expires 24 June 2027                  [Page 5]
+
+Internet-Draft              BMP FILTERED RIBS              December 2026
+
 
 Acknowledgements
 
@@ -277,4 +314,23 @@ Authors' Addresses
 
 
 
-Lucente, et al.           Expires 24 June 2027                  [Page 5]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Lucente, et al.           Expires 24 June 2027                  [Page 6]
